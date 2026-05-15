@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具工坊 ToolHub - 在线工具</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #6366F1; --secondary: #8B5CF6; --accent: #22D3EE; --bg: #0F0F23; --bg-secondary: #1A1A2E; --surface: #1A1A2E; --border: #2D2D44; --text: #FFFFFF; --text-secondary: #94A3B8; --text-muted: #64748B; --gradient: linear-gradient(135deg, #6366F1, #8B5CF6); --shadow: 0 4px 20px rgba(99, 102, 241, 0.15); --shadow-lg: 0 8px 40px rgba(99, 102, 241, 0.2); --radius: 12px; --radius-lg: 16px; --radius-xl: 24px; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+        a { color: inherit; text-decoration: none; } button { font-family: inherit; cursor: pointer; border: none; outline: none; } input, textarea { font-family: inherit; outline: none; } ul { list-style: none; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        
+        .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(15, 15, 35, 0.8); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .nav-container { max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 72px; display: flex; align-items: center; justify-content: space-between; }
+        .logo { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 18px; }
+        .logo svg { width: 32px; height: 32px; }
+        .nav-actions { display: flex; gap: 12px; }
+        .btn-login { padding: 10px 20px; background: transparent; color: var(--text); font-size: 14px; font-weight: 500; border-radius: var(--radius); transition: all 0.2s; }
+        .btn-register { padding: 10px 20px; background: var(--gradient); color: white; font-size: 14px; font-weight: 500; border-radius: var(--radius); transition: all 0.2s; }
+        .btn-login:hover { background: rgba(255, 255, 255, 0.05); }
+        .btn-register:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4); }
+        
+        .hero { position: relative; min-height: 100vh; display: flex; align-items: center; padding: 120px 0 80px; overflow: hidden; }
+        .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.15), transparent), radial-gradient(ellipse 60% 40% at 80% 60%, rgba(139, 92, 246, 0.1), transparent); }
+        .hero-content { position: relative; text-align: center; max-width: 800px; margin: 0 auto; }
+        .badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 100px; font-size: 13px; color: var(--primary); margin-bottom: 24px; animation: fadeInUp 0.6s ease; }
+        .badge-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .hero h1 { font-size: clamp(40px, 8vw, 72px); font-weight: 700; line-height: 1.1; margin-bottom: 24px; animation: fadeInUp 0.6s ease 0.1s both; }
+        .gradient-text { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero-desc { font-size: 18px; color: var(--text-secondary); max-width: 600px; margin: 0 auto 40px; animation: fadeInUp 0.6s ease 0.2s both; }
+        .search-box { display: flex; align-items: center; gap: 12px; max-width: 500px; margin: 0 auto 48px; padding: 16px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); transition: all 0.3s; animation: fadeInUp 0.6s ease 0.3s both; }
+        .search-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+        .search-box svg { color: var(--text-muted); flex-shrink: 0; }
+        .search-box input { flex: 1; background: transparent; border: none; color: var(--text); font-size: 16px; }
+        .search-box input::placeholder { color: var(--text-muted); }
+        .quick-stats { display: flex; justify-content: center; gap: 48px; animation: fadeInUp 0.6s ease 0.4s both; }
+        .stat { display: flex; flex-direction: column; gap: 4px; }
+        .stat-num { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; color: var(--accent); }
+        .stat-label { font-size: 13px; color: var(--text-muted); }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .tools-section { padding: 80px 0; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px; margin-bottom: 40px; }
+        .section-header h2 { font-size: 32px; font-weight: 600; }
+        .category-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tab { padding: 10px 20px; background: transparent; color: var(--text-secondary); font-size: 14px; font-weight: 500; border-radius: var(--radius); transition: all 0.2s; }
+        .tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+        .tab.active { color: var(--text); background: var(--primary); }
+        .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .tool-card { position: relative; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); transition: all 0.3s; cursor: pointer; overflow: hidden; }
+        .tool-card::before { content: ''; position: absolute; inset: 0; background: var(--gradient); opacity: 0; transition: opacity 0.3s; }
+        .tool-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: var(--shadow-lg); }
+        .tool-card:hover::before { opacity: 0.05; }
+        .tool-card-header { position: relative; display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+        .tool-icon { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: var(--gradient); border-radius: var(--radius); color: white; }
+        .tool-badge { padding: 4px 8px; background: rgba(34, 211, 238, 0.1); color: var(--accent); font-size: 11px; font-weight: 500; border-radius: 6px; }
+        .tool-name { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+        .tool-desc { font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+        .tool-card-footer { position: relative; display: flex; align-items: center; justify-content: space-between; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+        .tool-stats { display: flex; gap: 16px; }
+        .tool-stat { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-muted); }
+        .tool-use-btn { padding: 8px 16px; background: rgba(99, 102, 241, 0.1); color: var(--primary); font-size: 13px; font-weight: 500; border-radius: 8px; transition: all 0.2s; }
+        .tool-card:hover .tool-use-btn { background: var(--primary); color: white; }
+        
+        .features-section { padding: 100px 0; background: var(--bg-secondary); }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+        .feature-card { padding: 32px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); transition: all 0.3s; }
+        .feature-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+        .feature-icon { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: var(--gradient); border-radius: var(--radius); color: white; margin-bottom: 20px; }
+        .feature-card h3 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+        .feature-card p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+        
+        .pricing-section { padding: 100px 0; }
+        .section-header.center { flex-direction: column; text-align: center; }
+        .section-header.center p { color: var(--text-secondary); margin-top: 8px; }
+        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+        .pricing-card { position: relative; padding: 32px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); transition: all 0.3s; }
+        .pricing-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+        .pricing-card.popular { border-color: var(--primary); box-shadow: var(--shadow); }
+        .popular-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 6px 16px; background: var(--gradient); color: white; font-size: 12px; font-weight: 600; border-radius: 100px; }
+        .pricing-header { text-align: center; margin-bottom: 32px; }
+        .pricing-header h3 { font-size: 20px; font-weight: 600; margin-bottom: 16px; }
+        .price { display: flex; align-items: baseline; justify-content: center; gap: 2px; }
+        .currency { font-size: 24px; font-weight: 600; color: var(--text-secondary); }
+        .amount { font-family: 'JetBrains Mono', monospace; font-size: 48px; font-weight: 700; }
+        .period { font-size: 14px; color: var(--text-muted); }
+        .save-tag { display: inline-block; margin-top: 8px; padding: 4px 12px; background: rgba(34, 211, 238, 0.1); color: var(--accent); font-size: 12px; font-weight: 500; border-radius: 100px; }
+        .pricing-features { margin-bottom: 32px; }
+        .pricing-features li { display: flex; align-items: center; gap: 12px; padding: 12px 0; font-size: 14px; color: var(--text-secondary); }
+        .pricing-features li svg { flex-shrink: 0; }
+        .pricing-features li.disabled { color: var(--text-muted); text-decoration: line-through; }
+        .pricing-btn { width: 100%; padding: 14px; background: transparent; color: var(--text); font-size: 15px; font-weight: 500; border: 1px solid var(--border); border-radius: var(--radius); transition: all 0.2s; }
+        .pricing-btn:hover { border-color: var(--primary); background: rgba(99, 102, 241, 0.1); }
+        .pricing-btn.primary { background: var(--gradient); border: none; color: white; }
+        .pricing-btn.primary:hover { box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4); }
+        
+        .footer { padding: 60px 0 30px; background: var(--bg-secondary); border-top: 1px solid var(--border); }
+        .footer-content { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 60px; margin-bottom: 40px; }
+        .footer-brand .logo { margin-bottom: 16px; }
+        .footer-brand p { font-size: 14px; color: var(--text-muted); }
+        .footer-column h4 { font-size: 14px; font-weight: 600; margin-bottom: 16px; }
+        .footer-column a { display: block; font-size: 14px; color: var(--text-secondary); padding: 6px 0; transition: color 0.2s; }
+        .footer-column a:hover { color: var(--text); }
+        .footer-bottom { padding-top: 30px; border-top: 1px solid var(--border); text-align: center; }
+        .footer-bottom p { font-size: 13px; color: var(--text-muted); }
+        
+        .modal { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; padding: 24px; }
+        .modal.show { display: flex; }
+        .modal-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); }
+        .modal-content { position: relative; width: 100%; max-width: 420px; padding: 40px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); animation: modalIn 0.3s ease; }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .modal-close { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.05); color: var(--text-secondary); border-radius: 8px; transition: all 0.2s; }
+        .modal-close:hover { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+        .modal-header { text-align: center; margin-bottom: 32px; }
+        .modal-header h3 { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+        .modal-header p { font-size: 14px; color: var(--text-secondary); }
+        .auth-form { display: flex; flex-direction: column; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-group label { font-size: 14px; font-weight: 500; }
+        .form-group input { padding: 14px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-size: 15px; transition: all 0.2s; }
+        .form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+        .btn-submit { padding: 14px; background: var(--gradient); color: white; font-size: 15px; font-weight: 600; border-radius: var(--radius); transition: all 0.2s; }
+        .btn-submit:hover { box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4); }
+        .auth-switch { text-align: center; margin-top: 24px; font-size: 14px; color: var(--text-secondary); }
+        .auth-switch a { color: var(--primary); font-weight: 500; margin-left: 4px; }
+        .auth-switch a:hover { text-decoration: underline; }
+        
+        .modal-content.tool-modal { max-width: 600px; }
+        .tool-modal-header { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
+        .tool-modal-icon { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: var(--gradient); border-radius: var(--radius); color: white; }
+        .tool-modal-header h3 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+        .tool-modal-header p { font-size: 14px; color: var(--text-secondary); }
+        .tool-modal-body { min-height: 200px; padding: 24px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 24px; }
+        .tool-modal-footer { display: flex; gap: 12px; justify-content: flex-end; }
+        .btn-reset { padding: 12px 24px; background: transparent; color: var(--text-secondary); font-size: 14px; font-weight: 500; border: 1px solid var(--border); border-radius: var(--radius); transition: all 0.2s; }
+        .btn-reset:hover { border-color: var(--text-muted); color: var(--text); }
+        .btn-process { padding: 12px 24px; background: var(--gradient); color: white; font-size: 14px; font-weight: 500; border-radius: var(--radius); transition: all 0.2s; }
+        .btn-process:hover { box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4); }
+        
+        .tool-input-area { display: flex; flex-direction: column; gap: 16px; height: 100%; }
+        .tool-input-area textarea, .tool-input-area input { width: 100%; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 14px; resize: none; }
+        .tool-input-area textarea:focus, .tool-input-area input:focus { border-color: var(--primary); }
+        .tool-input-area textarea { flex: 1; min-height: 120px; }
+        .option-group { display: flex; flex-direction: column; gap: 8px; }
+        .option-label { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px; }
+        .option-cards { display: flex; gap: 8px; flex-wrap: wrap; }
+        .option-card { padding: 8px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer; transition: all 0.2s; }
+        .option-card:hover { border-color: var(--primary); }
+        .option-card.active { background: rgba(99, 102, 241, 0.1); border-color: var(--primary); color: var(--primary); }
+        .result-area { padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-top: 16px; }
+        .result-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .result-header h4 { font-size: 14px; font-weight: 500; color: #10B981; }
+        .result-content { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text-secondary); word-break: break-all; white-space: pre-wrap; }
+        .result-actions { display: flex; gap: 8px; margin-top: 16px; }
+        .btn-copy, .btn-download { padding: 8px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+        .btn-copy:hover, .btn-download:hover { border-color: var(--primary); color: var(--primary); }
+        
+        .uses-display { margin-top: 24px; padding: 12px 20px; background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 12px; font-size: 14px; }
+        
+        @media (max-width: 768px) {
+            .nav-actions { display: none; }
+            .hero h1 { font-size: 36px; }
+            .quick-stats { gap: 24px; }
+            .stat-num { font-size: 24px; }
+            .section-header { flex-direction: column; align-items: flex-start; }
+            .footer-content { grid-template-columns: 1fr; gap: 40px; }
+            .pricing-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="url(#logoGrad)"/>
+                    <path d="M10 16L14 20L22 12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#6366F1"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+                </svg>
+                <span>工具工坊</span>
+            </a>
+            <div class="nav-actions">
+                <button class="btn-login" onclick="openModal('login')">登录</button>
+                <button class="btn-register" onclick="openModal('register')">立即开始</button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="container">
+            <div class="hero-content">
+                <div class="badge"><span class="badge-dot"></span>全新上线 AI 智能工具</div>
+                <h1>让工作更高效<br><span class="gradient-text">一键搞定所有难题</span></h1>
+                <p class="hero-desc">聚合 50+ 免费在线工具，涵盖图片处理、开发神器、文档转换等多个领域。无需下载，即用即走。</p>
+                <div class="search-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                    <input type="text" placeholder="搜索工具..." id="searchInput" oninput="filterTools()">
+                </div>
+                <div class="quick-stats">
+                    <div class="stat"><span class="stat-num">50+</span><span class="stat-label">在线工具</span></div>
+                    <div class="stat"><span class="stat-num">100K+</span><span class="stat-label">用户使用</span></div>
+                    <div class="stat"><span class="stat-num">99.9%</span><span class="stat-label">稳定运行</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="tools-section" id="tools">
+        <div class="container">
+            <div class="section-header">
+                <h2>全部工具</h2>
+                <div class="category-tabs">
+                    <button class="tab active" data-category="all">全部</button>
+                    <button class="tab" data-category="image">图片工具</button>
+                    <button class="tab" data-category="dev">开发工具</button>
+                    <button class="tab" data-category="generator">生成工具</button>
+                    <button class="tab" data-category="utility">实用工具</button>
+                </div>
+            </div>
+            <div class="tools-grid" id="toolsGrid"></div>
+        </div>
+    </section>
+
+    <section class="features-section" id="features">
+        <div class="container">
+            <div class="section-header center">
+                <h2>为什么选择我们</h2>
+                <p>专业、高效、安全</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+                    <h3>极速处理</h3>
+                    <p>采用云端处理技术，毫秒级响应，无需等待</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+                    <h3>安全可靠</h3>
+                    <p>文件仅在服务器临时存储，处理后自动删除</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg></div>
+                    <h3>随时随地</h3>
+                    <p>支持所有设备和浏览器，有网就能用</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+                    <h3>完全免费</h3>
+                    <p>基础功能全部免费，付费功能价格实惠</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pricing-section" id="pricing">
+        <div class="container">
+            <div class="section-header center">
+                <h2>简单透明的定价</h2>
+                <p>选择最适合你的方案</p>
+            </div>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <div class="pricing-header"><h3>免费版</h3><div class="price"><span class="currency">¥</span><span class="amount">0</span><span class="period">/月</span></div></div>
+                    <ul class="pricing-features">
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>每日 10 次工具使用</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>基础工具访问</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>输出带水印</li>
+                    </ul>
+                    <button class="pricing-btn">免费开始</button>
+                </div>
+                <div class="pricing-card popular">
+                    <div class="popular-badge">最受欢迎</div>
+                    <div class="pricing-header"><h3>Pro 会员</h3><div class="price"><span class="currency">¥</span><span class="amount">29</span><span class="period">/月</span></div></div>
+                    <ul class="pricing-features">
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>无限次工具使用</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>全部工具访问</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>无水印输出</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>优先处理队列</li>
+                    </ul>
+                    <button class="pricing-btn primary">立即升级</button>
+                </div>
+                <div class="pricing-card">
+                    <div class="pricing-header"><h3>年费会员</h3><div class="price"><span class="currency">¥</span><span class="amount">199</span><span class="period">/年</span></div><span class="save-tag">省 ¥149</span></div>
+                    <ul class="pricing-features">
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Pro 全部功能</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>专属客服支持</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>新功能优先体验</li>
+                    </ul>
+                    <button class="pricing-btn">立即购买</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <a href="/" class="logo">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="url(#logoGrad2)"/><path d="M10 16L14 20L22 12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="logoGrad2" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#6366F1"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs></svg>
+                        <span>工具工坊</span>
+                    </a>
+                    <p>让工具简化工作，用效率创造价值</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-column"><h4>产品</h4><a href="#">全部工具</a><a href="#">新功能</a><a href="#">定价</a></div>
+                    <div class="footer-column"><h4>支持</h4><a href="#">帮助中心</a><a href="#">联系我们</a><a href="#">用户反馈</a></div>
+                    <div class="footer-column"><h4>法律</h4><a href="#">使用条款</a><a href="#">隐私政策</a></div>
+                </div>
+            </div>
+            <div class="footer-bottom"><p>© 2026 工具工坊 ToolHub. 保留所有权利.</p></div>
+        </div>
+    </footer>
+
+    <div class="modal" id="authModal">
+        <div class="modal-overlay" onclick="closeModal()"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            <div class="modal-header"><h3 id="modalTitle">登录</h3><p id="modalDesc">欢迎回来！请登录您的账户</p></div>
+            <form class="auth-form" id="authForm" onsubmit="handleAuth(event)">
+                <div class="form-group" id="nameGroup" style="display: none;"><label>用户名</label><input type="text" placeholder="请输入用户名"></div>
+                <div class="form-group"><label>邮箱</label><input type="email" placeholder="请输入邮箱" required></div>
+                <div class="form-group"><label>密码</label><input type="password" placeholder="请输入密码" required></div>
+                <button type="submit" class="btn-submit" id="submitBtn">登录</button>
+            </form>
+            <p class="auth-switch"><span id="switchText">还没有账户？</span><a href="#" onclick="switchAuthMode()">立即注册</a></p>
+        </div>
+    </div>
+
+    <div class="modal" id="toolModal">
+        <div class="modal-overlay" onclick="closeToolModal()"></div>
+        <div class="modal-content tool-modal">
+            <button class="modal-close" onclick="closeToolModal()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            <div class="tool-modal-header">
+                <div class="tool-modal-icon" id="toolModalIcon"></div>
+                <div><h3 id="toolModalTitle">工具名称</h3><p id="toolModalDesc">工具描述</p></div>
+            </div>
+            <div class="tool-modal-body" id="toolModalBody"></div>
+            <div class="tool-modal-footer"><button class="btn-reset">重置</button><button class="btn-process">开始处理</button></div>
+        </div>
+    </div>
+
+    <script>
+const tools=[{id:'image-compress',name:'图片压缩',desc:'支持 JPG/PNG/WebP 格式，一键压缩图片体积',category:'image',icon:'image',badge:'热门',stats:{uses:'52K',time:'< 5s'},title:'图片压缩',descFull:'智能压缩图片文件大小，同时保持最佳画质。支持批量处理。'},{id:'image-convert',name:'图片格式转换',desc:'多种图片格式互转，JPG/PNG/WebP/GIF',category:'image',icon:'refresh',badge:'',stats:{uses:'38K',time:'< 3s'},title:'图片格式转换',descFull:'在多种图片格式之间自由转换，保持最佳质量。'},{id:'qrcode',name:'二维码生成',desc:'生成美观的二维码，支持自定义颜色和Logo',category:'generator',icon:'qrcode',badge:'推荐',stats:{uses:'45K',time:'< 2s'},title:'二维码生成器',descFull:'创建自定义二维码，可添加 Logo、设置颜色和尺寸。'},{id:'json-format',name:'JSON 格式化',desc:'美化/压缩 JSON 数据，检测语法错误',category:'dev',icon:'code',badge:'开发者必备',stats:{uses:'61K',time:'< 1s'},title:'JSON 格式化工具',descFull:'格式化、美化、压缩 JSON 数据，支持错误检测。'},{id:'base64',name:'Base64 编码',desc:'Base64 字符串编解码，图片也能转',category:'dev',icon:'lock',badge:'',stats:{uses:'34K',time:'< 1s'},title:'Base64 编解码',descFull:'快速进行 Base64 编码和解码，支持文本和图片。'},{id:'url-encode',name:'URL 编解码',desc:'URL 特殊字符编码，告别手动转义',category:'dev',icon:'link',badge:'',stats:{uses:'29K',time:'< 1s'},title:'URL 编解码工具',descFull:'对 URL 中的特殊字符进行编码或解码。'},{id:'password-gen',name:'密码生成器',desc:'生成强密码，支持自定义长度和规则',category:'generator',icon:'key',badge:'',stats:{uses:'41K',time:'< 1s'},title:'密码生成器',descFull:'生成高强度随机密码，支持自定义长度和字符类型。'},{id:'uuid-gen',name:'UUID 生成器',desc:'批量生成唯一标识符，v1/v4/v5',category:'generator',icon:'hash',badge:'',stats:{uses:'28K',time:'< 1s'},title:'UUID 生成器',descFull:'生成符合标准的 UUID，支持批量创建。'},{id:'color-convert',name:'颜色转换器',desc:'HEX/RGB/HSL 颜色值互转',category:'dev',icon:'palette',badge:'',stats:{uses:'22K',time:'< 1s'},title:'颜色转换器',descFull:'在 HEX、RGB、HSL 等颜色格式之间转换。'},{id:'unit-convert',name:'单位转换',desc:'长度/重量/温度/面积/体积单位换算',category:'utility',icon:'ruler',badge:'',stats:{uses:'35K',time:'< 1s'},title:'单位转换器',descFull:'支持长度、重量、温度、面积、体积等多种单位转换。'},{id:'countdown',name:'倒计时器',desc:'在线倒计时，支持自定义时间和提醒',category:'utility',icon:'timer',badge:'',stats:{uses:'19K',time:'实时'},title:'倒计时器',descFull:'创建精美的倒计时，支持自定义背景和音效。'},{id:'watermark',name:'图片水印',desc:'批量添加文字或图片水印',category:'image',icon:'stamp',badge:'Pro',stats:{uses:'27K',time:'< 10s'},title:'图片水印工具',descFull:'为图片添加文字或图片水印，支持批量处理。'}];
+const icons={image:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',refresh:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>',qrcode:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',code:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',lock:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>',link:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>',key:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>',hash:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>',palette:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 011.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.555C21.965 6.012 17.461 2 12 2z"/></svg>',ruler:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 118 2.83"/><path d="M22 12A10 10 0 0012 2v10z"/></svg>',timer:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',stamp:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',upload:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',copy:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>'};
+let currentCategory='all',isLoginMode=true,currentUser=null;const DAILY_FREE_USES=10;const UserSystem={getUsers(){const users=localStorage.getItem('toolhub_users');return users?JSON.parse(users):{}},saveUsers(users){localStorage.setItem('toolhub_users',JSON.stringify(users))},getCurrentUser(){const currentUserId=localStorage.getItem('toolhub_current_user');if(!currentUserId)return null;const users=this.getUsers();return users[currentUserId]||null},login(email,password){const users=this.getUsers();const user=Object.values(users).find(u=>u.email===email);if(!user)return{success:false,message:'用户不存在'};if(user.password!==password)return{success:false,message:'密码错误'};localStorage.setItem('toolhub_current_user',user.id);currentUser=user;this.updateUI();return{success:true,message:'登录成功',user}},register(name,email,password){const users=this.getUsers();if(Object.values(users).some(u=>u.email===email))return{success:false,message:'该邮箱已注册'};const user={id:'user_'+Date.now(),name,email,password,isPro:false,createdAt:new Date().toISOString(),dailyUses:0,lastUseDate:new Date().toDateString()};users[user.id]=user;this.saveUsers(users);localStorage.setItem('toolhub_current_user',user.id);currentUser=user;this.updateUI();return{success:true,message:'注册成功',user}},upgradeToPro(){if(!currentUser){openModal('login');return}currentUser.isPro=true;const users=this.getUsers();users[currentUser.id]=currentUser;this.saveUsers(users);this.updateUI();alert('恭喜！您已成为 Pro 会员')},logout(){localStorage.removeItem('toolhub_current_user');currentUser=null;this.updateUI()},checkDailyUses(){if(!currentUser)return true;const today=new Date().toDateString();if(currentUser.lastUseDate!==today){currentUser.dailyUses=0;currentUser.lastUseDate=today;const users=this.getUsers();users[currentUser.id]=currentUser;this.saveUsers(users)}return currentUser.dailyUses<DAILY_FREE_USES||currentUser.isPro},incrementUses(){if(!currentUser)return;currentUser.dailyUses++;const users=this.getUsers();users[currentUser.id]=currentUser;this.saveUsers(users)},getRemainingUses(){if(!currentUser)return DAILY_FREE_USES;this.checkDailyUses();return Math.max(0,DAILY_FREE_USES-currentUser.dailyUses)},updateUI(){const loginBtn=document.querySelector('.btn-login');const registerBtn=document.querySelector('.btn-register');if(currentUser){if(loginBtn)loginBtn.textContent=currentUser.isPro?'Pro 会员':'会员中心';if(loginBtn)loginBtn.onclick=()=>showMembershipCard();if(registerBtn)registerBtn.textContent='登出';if(registerBtn)registerBtn.onclick=()=>this.logout();const heroContent=document.querySelector('.hero-content');if(heroContent&&!document.querySelector('.uses-display')){const usesDiv=document.createElement('div');usesDiv.className='uses-display';usesDiv.innerHTML=`今日剩余使用次数: <strong style="color: var(--accent);">${this.getRemainingUses()}</strong> / ${DAILY_FREE_USES}`;heroContent.appendChild(usesDiv)}else{const usesDisplay=document.querySelector('.uses-display');if(usesDisplay)usesDisplay.innerHTML=`今日剩余使用次数: <strong style="color: var(--accent);">${this.getRemainingUses()}</strong> / ${DAILY_FREE_USES}`}}else{if(loginBtn){loginBtn.textContent='登录';loginBtn.onclick=()=>openModal('login')}if(registerBtn){registerBtn.textContent='立即开始';registerBtn.onclick=()=>openModal('register')}const usesDisplay=document.querySelector('.uses-display');if(usesDisplay)usesDisplay.remove}}}};function showMembershipCard(){if(!currentUser)return;alert(`会员信息\n━━━━━━━━━━━━━━\n用户名: ${currentUser.name}\n邮箱: ${currentUser.email}\n会员类型: ${currentUser.isPro?'Pro 会员':'免费会员'}\n今日使用: ${currentUser.dailyUses} / ${DAILY_FREE_USES}\n━━━━━━━━━━━━━━\n${currentUser.isPro?'感谢您的支持！':'升级 Pro 解锁全部功能'}\n    `)}document.addEventListener('DOMContentLoaded',()=>{currentUser=UserSystem.getCurrentUser();renderTools(tools);setupCategoryTabs();UserSystem.updateUI()});function renderTools(toolsToRender){const grid=document.getElementById('toolsGrid');grid.innerHTML=toolsToRender.map(tool=>`<div class="tool-card" onclick="openTool('${tool.id}')"><div class="tool-card-header"><div class="tool-icon">${icons[tool.icon]}</div>${tool.badge?`<span class="tool-badge">${tool.badge}</span>`:''}</div><h3 class="tool-name">${tool.name}</h3><p class="tool-desc">${tool.desc}</p><div class="tool-card-footer"><div class="tool-stats"><span class="tool-stat">${icons.upload} ${tool.stats.uses}</span><span class="tool-stat">${icons.timer} ${tool.stats.time}</span></div><button class="tool-use-btn">立即使用</button></div></div>`).join('')}function setupCategoryTabs(){const tabs=document.querySelectorAll('.tab');tabs.forEach(tab=>{tab.addEventListener('click',()=>{tabs.forEach(t=>t.classList.remove('active'));tab.classList.add('active');currentCategory=tab.dataset.category;filterTools()})})}function filterTools(){const searchText=document.getElementById('searchInput').value.toLowerCase();let filtered=tools;if(currentCategory!=='all')filtered=filtered.filter(tool=>tool.category===currentCategory);if(searchText)filtered=filtered.filter(tool=>tool.name.toLowerCase().includes(searchText)||tool.desc.toLowerCase().includes(searchText));renderTools(filtered)}function openTool(toolId){const tool=tools.find(t=>t.id===toolId);if(!tool)return;if(tool.badge==='Pro'){if(!currentUser){if(confirm('此功能需要登录后使用，是否登录？'))openModal('login');return}if(!currentUser.isPro){if(confirm('此功能为 Pro 会员专属。升级 Pro 会员？'))UserSystem.upgradeToPro();return}}if(!UserSystem.checkDailyUses()){alert('今日免费使用次数已用完，请明天再来或升级 Pro 会员');return}document.getElementById('toolModalTitle').textContent=tool.title;document.getElementById('toolModalDesc').textContent=tool.descFull;document.getElementById('toolModalIcon').innerHTML=icons[tool.icon];let bodyContent='';switch(toolId){case'json-format':bodyContent=`<div class="tool-input-area"><textarea id="jsonInput" placeholder="粘贴 JSON 数据..."></textarea><div class="option-group"><span class="option-label">选项</span><div class="option-cards"><button class="option-card active" onclick="this.classList.toggle('active')">美化</button><button class="option-card" onclick="this.classList.toggle('active')">压缩</button><button class="option-card" onclick="this.classList.toggle('active')">校验</button></div></div></div>`;break;case'base64':bodyContent=`<div class="tool-input-area"><div class="option-group"><span class="option-label">模式</span><div class="option-cards"><button class="option-card active" onclick="this.classList.toggle('active')">编码</button><button class="option-card" onclick="this.classList.toggle('active')">解码</button></div></div><textarea id="base64Input" placeholder="输入要编码/解码的文本..."></textarea></div>`;break;case'url-encode':bodyContent=`<div class="tool-input-area"><div class="option-group"><span class="option-label">模式</span><div class="option-cards"><button class="option-card active" onclick="this.classList.toggle('active')">编码</button><button class="option-card" onclick="this.classList.toggle('active')">解码</button></div></div><textarea id="urlInput" placeholder="输入 URL..."></textarea></div>`;break;case'password-gen':bodyContent=`<div class="tool-input-area"><div class="option-group"><span class="option-label">密码长度</span><div class="option-cards"><button class="option-card" onclick="this.classList.toggle('active')">8</button><button class="option-card active" onclick="this.classList.toggle('active')">12</button><button class="option-card" onclick="this.classList.toggle('active')">16</button><button class="option-card" onclick="this.classList.toggle('active')">20</button><button class="option-card" onclick="this.classList.toggle('active')">32</button></div></div><div class="option-group"><span class="option-label">包含</span><div class="option-cards"><button class="option-card active" onclick="this.classList.toggle('active')">大写字母</button><button class="option-card active" onclick="this.classList.toggle('active')">小写字母</button><button class="option-card active" onclick="this.classList.toggle('active')">数字</button><button class="option-card active" onclick="this.classList.toggle('active')">特殊字符</button></div></div></div>`;break;case'uuid-gen':bodyContent=`<div class="tool-input-area"><div class="option-group"><span class="option-label">UUID 版本</span><div class="option-cards"><button class="option-card active" onclick="this.classList.toggle('active')">v4 (随机)</button><button class="option-card" onclick="this.classList.toggle('active')">v1 (时间戳)</button><button class="option-card" onclick="this.classList.toggle('active')">v5 (命名)</button></div></div><div class="option-group"><span class="option-label">生成数量</span><div class="option-cards"><button class="option-card active" onclick="this.classList.toggle('active')">1</button><button class="option-card" onclick="this.classList.toggle('active')">5</button><button class="option-card" onclick="this.classList.toggle('active')">10</button></div></div></div>`;break;case'color-convert':bodyContent=`<div class="tool-input-area"><input type="text" id="colorInput" placeholder="输入颜色值，如 #6366F1 或 rgb(99, 102, 241)" value="#6366F1"><div id="colorPreview" style="width: 100%; height: 60px; background: #6366F1; border-radius: 8px; margin-top: 16px;"></div></div>`;break;case'qrcode':bodyContent=`<div class="tool-input-area"><input type="text" id="qrContent" placeholder="输入二维码内容（URL、文字等）..."><div class="option-group"><span class="option-label">尺寸</span><div class="option-cards"><button class="option-card" onclick="this.classList.toggle('active')">150px</button><button class="option-card active" onclick="this.classList.toggle('active')">200px</button><button class="option-card" onclick="this.classList.toggle('active')">300px</button><button class="option-card" onclick="this.classList.toggle('active')">500px</button></div></div></div>`;break;default:bodyContent=`<div class="tool-input-area"><textarea placeholder="输入内容..."></textarea></div>`}document.getElementById('toolModalBody').innerHTML=bodyContent;document.getElementById('toolModal').classList.add('show');document.querySelector('.btn-process').onclick=()=>processTool(toolId);document.querySelector('.btn-reset').onclick=()=>resetTool(toolId)}function processTool(toolId){if(currentUser&&!currentUser.isPro){UserSystem.incrementUses();UserSystem.updateUI()}let result='';switch(toolId){case'json-format':try{const input=document.getElementById('jsonInput').value;const json=JSON.parse(input);result=JSON.stringify(json,null,2);showResult(result)}catch(e){alert('JSON 格式错误: '+e.message)}break;case'base64':const base64Input=document.getElementById('base64Input').value;result=btoa(unescape(encodeURIComponent(base64Input)));showResult(result);break;case'url-encode':const urlInput=document.getElementById('urlInput').value;result=encodeURIComponent(urlInput);showResult(result);break;case'password-gen':const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';result=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(x=>chars[x%chars.length]).join('');showResult(result);break;case'uuid-gen':result='xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&0x3|0x8)).toString(16)});showResult(result);break;case'qrcode':const content=document.getElementById('qrContent').value;if(!content){alert('请输入二维码内容');return}const qrContainer=document.createElement('div');qrContainer.style.cssText='text-align: center; padding: 20px;';qrContainer.innerHTML=`<div id="qrcode" style="display: inline-block;"></div><p style="margin-top: 16px; font-size: 12px; color: var(--text-muted);">二维码已生成</p>`;document.getElementById('toolModalBody').innerHTML='';document.getElementById('toolModalBody').appendChild(qrContainer);const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';script.onload=()=>{new QRCode(document.getElementById('qrcode'),{text:content,width:200,height:200})};document.head.appendChild(script);return;default:showResult('处理完成！')}}function showResult(result){const body=document.getElementById('toolModalBody');body.innerHTML+=`<div class="result-area"><div class="result-header"><h4>处理结果</h4></div><div class="result-content">${escapeHtml(result)}</div><div class="result-actions"><button class="btn-copy" onclick="copyResult('${escapeHtml(result)}')">${icons.copy} 复制</button></div></div>`}function resetTool(toolId){openTool(toolId)}function closeToolModal(){document.getElementById('toolModal').classList.remove('show')}function escapeHtml(text){const div=document.createElement('div');div.textContent=text;return div.innerHTML}function copyResult(text){navigator.clipboard.writeText(text).then(()=>{alert('已复制到剪贴板')})}function openModal(mode){isLoginMode=mode==='login';updateModalContent();document.getElementById('authModal').classList.add('show')}function closeModal(){document.getElementById('authModal').classList.remove('show')}function switchAuthMode(){isLoginMode=!isLoginMode;updateModalContent()}function updateModalContent(){document.getElementById('modalTitle').textContent=isLoginMode?'登录':'注册';document.getElementById('modalDesc').textContent=isLoginMode?'欢迎回来！请登录您的账户':'创建新账户，开始使用';document.getElementById('submitBtn').textContent=isLoginMode?'登录':'注册';document.getElementById('switchText').textContent=isLoginMode?'还没有账户？':'已有账户？';document.querySelector('.auth-switch a').textContent=isLoginMode?'立即注册':'立即登录';document.getElementById('nameGroup').style.display=isLoginMode?'none':'flex'}function handleAuth(e){e.preventDefault();const form=e.target;const email=form.querySelector('input[type="email"]').value;const password=form.querySelector('input[type="password"]').value;const nameInput=form.querySelector('input[type="text"]');const name=nameInput?nameInput.value:'';let result;if(isLoginMode){result=UserSystem.login(email,password)}else{if(!name){alert('请输入用户名');return}result=UserSystem.register(name,email,password)}if(result.success){closeModal();alert(result.message+'！欢迎 '+result.user.name)}else{alert(result.message)}}document.querySelectorAll('a[href^="#"]').forEach(anchor=>{anchor.addEventListener('click',function(e){e.preventDefault();const target=document.querySelector(this.getAttribute('href'));if(target){target.scrollIntoView({behavior:'smooth'})}})});
+    </script>
+</body>
+</html>
